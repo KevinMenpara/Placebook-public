@@ -2,32 +2,32 @@ const axios = require('axios');
 
 const HttpError = require('../models/http-error');
 
-const API_KEY = process.env.GOOGLE_API_KEY;
-
+/**
+ * Turn an address into coordinates with OpenStreetMap's Nominatim service.
+ * Free and keyless; its usage policy asks for an identifying User-Agent and
+ * at most one request per second, which suits adding places by hand.
+ */
 async function getCoordsForAddress(address) {
-  // return {
-  //   lat: 40.7484474,
-  //   lng: -73.9871516
-  // };
-  const response = await axios.get(
-    `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
-      address
-    )}&key=${API_KEY}`
-  );
-
-  const data = response.data;
-
-  if (!data || data.status === 'ZERO_RESULTS') {
-    const error = new HttpError(
-      'Could not find location for the specified address.',
-      422
-    );
-    throw error;
+  let data;
+  try {
+    const response = await axios.get('https://nominatim.openstreetmap.org/search', {
+      params: { q: address, format: 'json', limit: 1 },
+      headers: {
+        'User-Agent': 'Placebook (https://github.com/KevinMenpara/Placebook-public)',
+        'Accept-Language': 'en',
+      },
+      timeout: 10000,
+    });
+    data = response.data;
+  } catch (err) {
+    throw new HttpError('Could not look up that address right now, please try again.', 503);
   }
 
-  const coordinates = data.results[0].geometry.location;
+  if (!Array.isArray(data) || data.length === 0) {
+    throw new HttpError('Could not find location for the specified address.', 422);
+  }
 
-  return coordinates;
+  return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
 }
 
 module.exports = getCoordsForAddress;
