@@ -9,6 +9,7 @@ require('dotenv').config();
 const placesRoutes = require('./routes/places-routes');
 const usersRoutes = require('./routes/users-routes');
 const HttpError = require('./models/http-error');
+const { mongoUrl } = require('./util/db');
 
 const app = express();
 
@@ -21,6 +22,9 @@ app.use(cors({
 }));
 
 app.use('/uploads/images', express.static(path.join('uploads', 'images')));
+
+// Health check for the hosting platform.
+app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 app.use('/api/places', placesRoutes);
 app.use('/api/users', usersRoutes);
@@ -43,13 +47,13 @@ app.use((error, req, res, next) => {
   res.json({ message: error.message || 'An unknown error occurred!' });
 });
 
-const MONGO_URL = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSWORD}@cluster0.8tduvtj.mongodb.net/${process.env.DB_NAME}?retryWrites=true&w=majority&appName=Cluster0`;
+const MONGO_URL = mongoUrl();
 
 mongoose
   .connect(MONGO_URL, { useNewUrlParser: true, useUnifiedTopology: true })
   .then(() => {
     app.listen(process.env.PORT || 5000);
-    console.log('Connected to database and server running on port 5000');
+    console.log(`Connected to database; listening on port ${process.env.PORT || 5000}`);
   })
   .catch(err => {
     console.log(err);
