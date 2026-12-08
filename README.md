@@ -8,7 +8,8 @@ A MERN app for sharing the places you love: each place gets a photo, an address 
 
 - **Front end:** React (Create React App), React Router
 - **API:** Node.js, Express, JWT authentication, image uploads with multer
-- **Data:** MongoDB with Mongoose; addresses geocoded with the Google Geocoding API
+- **Data:** MongoDB with Mongoose
+- **Maps:** OpenStreetMap: Leaflet for the map, Nominatim to turn addresses into coordinates (no API keys)
 
 ## Run locally
 
@@ -20,4 +21,4 @@ cd frontend && npm ci && REACT_APP_BACKEND_URL=http://localhost:5000/api REACT_A
 
 ## Deploy
 
-`render.yaml` is a Render Blueprint: in Render choose **New → Blueprint**, pick this repository, and enter `MONGO_URI` and `GOOGLE_API_KEY` when asked. It creates the API and the static front end; `backend/seed.js` adds the demo account and sample places on start.
+`render.yaml` is a Render Blueprint: in Render choose **New → Blueprint**, pick this repository, and enter `MONGO_URI` when asked. It creates the API and the static front end; `backend/seed.js` adds the demo account and sample places on start.

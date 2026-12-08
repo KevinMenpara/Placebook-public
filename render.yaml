@@ -22,9 +22,6 @@ services:
         sync: false
       - key: JWT_KEY
         generateValue: true
-      # Google Geocoding API key, used when someone adds a new place.
-      - key: GOOGLE_API_KEY
-        sync: false
 
   - type: web
     name: kmenpara-placebook
