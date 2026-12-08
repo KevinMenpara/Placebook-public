@@ -1,5 +1,23 @@
 # Placebook
-MERN app which enables users to share images &amp; locations of different places
 
+A MERN app for sharing the places you love: each place gets a photo, an address and a map. Sign up, add places, and browse other people's collections.
 
-This reporistory is made for public display with source code
+**Try it:** log in with `demo@placebook.test` / `DemoPlace2026`.
+
+## Stack
+
+- **Front end:** React (Create React App), React Router
+- **API:** Node.js, Express, JWT authentication, image uploads with multer
+- **Data:** MongoDB with Mongoose; addresses geocoded with the Google Geocoding API
+
+## Run locally
+
+```bash
+cp backend/.env.example backend/.env   # then fill in the values
+cd backend && npm ci && node seed.js && node app.js
+cd frontend && npm ci && REACT_APP_BACKEND_URL=http://localhost:5000/api REACT_APP_ASSET_URL=http://localhost:5000 npm start
+```
+
+## Deploy
+
+`render.yaml` is a Render Blueprint: in Render choose **New → Blueprint**, pick this repository, and enter `MONGO_URI` and `GOOGLE_API_KEY` when asked. It creates the API and the static front end; `backend/seed.js` adds the demo account and sample places on start.

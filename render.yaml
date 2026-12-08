@@ -1,0 +1,43 @@
+# Render Blueprint: New → Blueprint → pick this repository.
+# Creates the API (Node web service) and the React front end (static site).
+#
+# Demo login: demo@placebook.test / DemoPlace2026 (created by backend/seed.js).
+# If Render gives the API a different URL than kmenpara-placebook-api.onrender.com,
+# update REACT_APP_BACKEND_URL and REACT_APP_ASSET_URL below and redeploy the front end.
+# Uploaded images live on the API's disk, which the free plan resets on restart.
+services:
+  - type: web
+    name: kmenpara-placebook-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: node seed.js; node app.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # Full MongoDB Atlas connection string (use the new password after rotating it).
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_KEY
+        generateValue: true
+      # Google Geocoding API key, used when someone adds a new place.
+      - key: GOOGLE_API_KEY
+        sync: false
+
+  - type: web
+    name: kmenpara-placebook
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && CI=false npm run build
+    staticPublishPath: build
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: REACT_APP_BACKEND_URL
+        value: https://kmenpara-placebook-api.onrender.com/api
+      - key: REACT_APP_ASSET_URL
+        value: https://kmenpara-placebook-api.onrender.com
