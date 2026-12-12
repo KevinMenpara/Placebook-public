@@ -10,6 +10,7 @@ const placesRoutes = require('./routes/places-routes');
 const usersRoutes = require('./routes/users-routes');
 const HttpError = require('./models/http-error');
 const { mongoUrl } = require('./util/db');
+const { serveImage } = require('./util/image-store');
 
 const app = express();
 
@@ -22,6 +23,8 @@ app.use(cors({
 }));
 
 app.use('/uploads/images', express.static(path.join('uploads', 'images')));
+// Images not on disk (e.g. after a restart) come from MongoDB.
+app.get('/uploads/images/:name', serveImage);
 
 // Health check for the hosting platform.
 app.get('/api/health', (req, res) => res.json({ ok: true }));
