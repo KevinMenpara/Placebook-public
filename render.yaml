@@ -4,7 +4,7 @@
 # Demo login: demo@placebook.test / DemoPlace2026 (created by backend/seed.js).
 # If Render gives the API a different URL than kmenpara-placebook-api.onrender.com,
 # update REACT_APP_BACKEND_URL and REACT_APP_ASSET_URL below and redeploy the front end.
-# Uploaded images live on the API's disk, which the free plan resets on restart.
+# Uploaded images are also stored in MongoDB (GridFS), so they survive restarts.
 services:
   - type: web
     name: kmenpara-placebook-api

@@ -7,7 +7,7 @@ A MERN app for sharing the places you love: each place gets a photo, an address 
 ## Stack
 
 - **Front end:** React (Create React App), React Router
-- **API:** Node.js, Express, JWT authentication, image uploads with multer
+- **API:** Node.js, Express, JWT authentication, image uploads with multer, stored durably in MongoDB GridFS
 - **Data:** MongoDB with Mongoose
 - **Maps:** OpenStreetMap: Leaflet for the map, Nominatim to turn addresses into coordinates (no API keys)
 

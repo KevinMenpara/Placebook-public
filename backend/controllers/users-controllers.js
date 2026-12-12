@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 const HttpError = require('../models/http-error');
+const { storeImage, deleteImage } = require('../util/image-store');
 const User = require('../models/user');
 
 const getUsers = async (req, res, next) => {
@@ -59,6 +60,12 @@ const signup = async (req, res, next) => {
     return next(error);
   }
 
+  try {
+    await storeImage(req.file.path);
+  } catch (err) {
+    return next(new HttpError('Could not save the image, please try again.', 500));
+  }
+
   const createdUser = new User({
     name,
     email,
@@ -70,6 +77,7 @@ const signup = async (req, res, next) => {
   try {
     await createdUser.save();
   } catch (err) {
+    await deleteImage(req.file.path);
     const error = new HttpError(
       'Signing up failed, please try again later.',
       500

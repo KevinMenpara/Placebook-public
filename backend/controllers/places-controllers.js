@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 
 const HttpError = require('../models/http-error');
 const getCoordsForAddress = require('../util/location');
+const { storeImage, deleteImage } = require('../util/image-store');
 const Place = require('../models/place');
 const User = require('../models/user');
 
@@ -110,7 +111,11 @@ const createPlace = async (req, res, next) => {
     return next(error);
   }
 
-  console.log(user);
+  try {
+    await storeImage(req.file.path);
+  } catch (err) {
+    return next(new HttpError('Could not save the image, please try again.', 500));
+  }
 
   try {
     const sess = await mongoose.startSession();
@@ -120,6 +125,7 @@ const createPlace = async (req, res, next) => {
     await user.save({ session: sess });
     await sess.commitTransaction();
   } catch (err) {
+    await deleteImage(req.file.path);
     const error = new HttpError(
       'Creating place failed, please try again.',
       500
@@ -218,8 +224,9 @@ const deletePlace = async (req, res, next) => {
   }
 
   fs.unlink(imagePath, err => {
-    console.log(err);
+    if (err) console.log(err.message);
   });
+  await deleteImage(imagePath);
 
   res.status(200).json({ message: 'Deleted place.' });
 };
