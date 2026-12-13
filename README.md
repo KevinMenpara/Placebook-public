@@ -21,6 +21,6 @@ cd frontend && npm ci && REACT_APP_BACKEND_URL=http://localhost:5000/api REACT_A
 
 ## Deploy
 
-`render.yaml` is a Render Blueprint: in Render choose **New → Blueprint**, pick this repository, and enter `MONGO_URI` when asked. It creates the API and the static front end; `backend/seed.js` adds the demo account and sample places on start.
+`render.yaml` is a Render Blueprint: in Render choose **New → Blueprint**, pick this repository, and enter `MONGO_URI` when asked. It creates the API; `backend/seed.js` adds the demo account and sample places on start.
 
 The live front end is served from GitHub Pages at placebook.kevinmenpara.com by `.github/workflows/pages.yml` (set Settings → Pages → Source to **GitHub Actions** and the custom domain there); the API stays on Render.
