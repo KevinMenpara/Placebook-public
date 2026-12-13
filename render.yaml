@@ -1,9 +1,10 @@
 # Render Blueprint: New → Blueprint → pick this repository.
-# Creates the API (Node web service) and the React front end (static site).
+# Creates the API (Node web service). The React front end is deployed to
+# GitHub Pages by .github/workflows/pages.yml (placebook.kevinmenpara.com).
 #
 # Demo login: demo@placebook.test / DemoPlace2026 (created by backend/seed.js).
 # If Render gives the API a different URL than kmenpara-placebook-api.onrender.com,
-# update REACT_APP_BACKEND_URL and REACT_APP_ASSET_URL below and redeploy the front end.
+# update REACT_APP_BACKEND_URL and REACT_APP_ASSET_URL in that workflow.
 # Uploaded images are also stored in MongoDB (GridFS), so they survive restarts.
 services:
   - type: web
@@ -23,18 +24,3 @@ services:
       - key: JWT_KEY
         generateValue: true
 
-  - type: web
-    name: kmenpara-placebook
-    runtime: static
-    rootDir: frontend
-    buildCommand: npm ci && CI=false npm run build
-    staticPublishPath: build
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      - key: REACT_APP_BACKEND_URL
-        value: https://kmenpara-placebook-api.onrender.com/api
-      - key: REACT_APP_ASSET_URL
-        value: https://kmenpara-placebook-api.onrender.com
