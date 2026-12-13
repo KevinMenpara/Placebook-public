@@ -19,6 +19,12 @@ cd backend && npm ci && node seed.js && node app.js
 cd frontend && npm ci && REACT_APP_BACKEND_URL=http://localhost:5000/api REACT_APP_ASSET_URL=http://localhost:5000 npm start
 ```
 
+API tests (`backend/test/api.test.js`) seed a MongoDB, start the server and check login, places, images, auth and validation. CI runs them against a MongoDB container on every push and pull request, and builds the front end with lint warnings treated as errors.
+
+```bash
+cd backend && MONGO_URI=mongodb://localhost:27017/placebook-test npm test
+```
+
 ## Deploy
 
 `render.yaml` is a Render Blueprint: in Render choose **New → Blueprint**, pick this repository, and enter `MONGO_URI` when asked. It creates the API; `backend/seed.js` adds the demo account and sample places on start.
