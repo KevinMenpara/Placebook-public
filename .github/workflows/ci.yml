@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Actions are pinned to exact commits so a moved tag can't change what runs.
+jobs:
+  api:
+    name: API smoke test
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1}).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      MONGO_URI: mongodb://127.0.0.1:27017/placebook-test
+      JWT_KEY: ci-only-not-secret
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20 # same as Render
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      # Seeds the demo data, starts the server and checks login, places,
+      # images, auth and validation (backend/test/api.test.js).
+      - run: npm test
+
+  frontend:
+    name: Front-end build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # CI=true: lint warnings fail the build, so new ones get fixed.
+      - run: npm run build
+        env:
+          CI: "true"
+          REACT_APP_BACKEND_URL: https://kmenpara-placebook-api.onrender.com/api
+          REACT_APP_ASSET_URL: https://kmenpara-placebook-api.onrender.com

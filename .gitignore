@@ -5,3 +5,5 @@ nodemon.json
 script.sh
 PAT.txt
 .pem
+# Copies of the seed images, made by backend/seed.js on start
+backend/uploads/images/seed-*
