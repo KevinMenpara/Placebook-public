@@ -15,6 +15,7 @@ import MainNavigation from './shared/components/Navigation/MainNavigation';
 import { AuthContext } from './shared/context/auth-context';
 import { useAuth } from './shared/hooks/auth-hook';
 import LoadingSpinner from './shared/components/UIElements/LoadingSpinner';
+import ServerWake from './shared/components/UIElements/ServerWake';
 
 const Users = React.lazy(() => import('./user/pages/Users'));
 const NewPlace = React.lazy(() => import('./places/pages/NewPlace'));
@@ -74,6 +75,7 @@ const App = () => {
     >
       <Router>
         <MainNavigation />
+        <ServerWake />
         <main>
           <Suspense fallback={<div className='center'><LoadingSpinner/></div>}>
             {routes}
