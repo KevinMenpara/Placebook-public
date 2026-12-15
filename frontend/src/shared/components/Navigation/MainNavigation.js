@@ -31,6 +31,7 @@ const MainNavigation = props => {
         <button
           className="main-navigation__menu-btn"
           onClick={openDrawerHandler}
+          aria-label="Open menu"
         >
           <span />
           <span />

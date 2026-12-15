@@ -1,9 +1,9 @@
 .button {
   font: inherit;
   padding: 0.5rem 1.5rem;
-  border: 1px solid #ff0055;
+  border: 1px solid #e6004c;
   border-radius: 4px;
-  background: #ff0055;
+  background: #e6004c;
   color: white;
   cursor: pointer;
   margin-right: 1rem;
@@ -11,25 +11,31 @@
   display: inline-block;
 }
 
+/* Keyboard users see where they are; mouse clicks don't show a ring. */
 .button:focus {
   outline: none;
 }
 
+.button:focus-visible {
+  outline: 3px solid #2b2b2b;
+  outline-offset: 2px;
+}
+
 .button:hover,
 .button:active {
-  background: #ff4382;
-  border-color: #ff4382;
+  background: #c70044;
+  border-color: #c70044;
 }
 
 .button--inverse {
   background: transparent;
-  color: #ff0055;
+  color: #e6004c;
 }
 
 .button--inverse:hover,
 .button--inverse:active {
   color: white;
-  background: #ff0055;
+  background: #e6004c;
 }
 
 .button--danger {
@@ -39,8 +45,8 @@
 
 .button--danger:hover,
 .button--danger:active {
-  background: #f34343;
-  border-color: #f34343;
+  background: #c62828;
+  border-color: #c62828;
 }
 
 .button:disabled,
