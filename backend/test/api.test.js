@@ -8,10 +8,12 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn, execFileSync } = require('node:child_process');
 const path = require('node:path');
+const fs = require('node:fs');
 
 const PORT = process.env.TEST_PORT || '5055';
 const BASE = `http://127.0.0.1:${PORT}`;
-const env = { ...process.env, PORT, JWT_KEY: process.env.JWT_KEY || 'test-only-key' };
+// Fixed coordinates: tests never call the real geocoding service.
+const env = { ...process.env, PORT, JWT_KEY: process.env.JWT_KEY || 'test-only-key', GEOCODER_FIXED_COORDS: '23.0225,72.5714' };
 const cwd = path.join(__dirname, '..');
 let server;
 
@@ -111,4 +113,92 @@ test('unknown routes return a JSON 404', async () => {
   const res = await fetch(`${BASE}/api/nope`);
   assert.equal(res.status, 404);
   assert.ok((await res.json()).message);
+});
+
+// Full write flow: sign up with an avatar, add, edit and delete a place.
+const image = (file) =>
+  new Blob([fs.readFileSync(path.join(cwd, 'seed', 'images', file))], {
+    type: file.endsWith('.png') ? 'image/png' : 'image/jpeg',
+  });
+
+let newToken;
+let placeId;
+
+test('sign-up without an image is refused', async () => {
+  const form = new FormData();
+  form.append('name', 'No Picture');
+  form.append('email', `nopic-${Date.now()}@placebook.test`);
+  form.append('password', 'secret123');
+  const res = await fetch(`${BASE}/api/users/signup`, { method: 'POST', body: form });
+  assert.equal(res.status, 422);
+});
+
+test('a new user can sign up with an avatar', async () => {
+  const form = new FormData();
+  form.append('name', 'Test Traveller');
+  form.append('email', `test-${Date.now()}@placebook.test`);
+  form.append('password', 'secret123');
+  form.append('image', image('demo-avatar.png'), 'avatar.png');
+  const res = await fetch(`${BASE}/api/users/signup`, { method: 'POST', body: form });
+  assert.equal(res.status, 201, await res.clone().text());
+  newToken = (await res.json()).token;
+  assert.ok(newToken);
+});
+
+test('a logged-in user can add a place', async () => {
+  const form = new FormData();
+  form.append('title', 'Sabarmati Ashram');
+  form.append('description', 'Gandhi lived here from 1917 to 1930.');
+  form.append('address', 'Ashram Road, Ahmedabad');
+  form.append('image', image('rani-ki-vav.jpg'), 'ashram.jpg');
+  const res = await fetch(`${BASE}/api/places`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${newToken}` },
+    body: form,
+  });
+  assert.equal(res.status, 201, await res.clone().text());
+  const { place } = await res.json();
+  assert.deepEqual(place.location, { lat: 23.0225, lng: 72.5714 });
+  placeId = place._id;
+  const img = await fetch(`${BASE}/${place.image}`);
+  assert.equal(img.status, 200);
+});
+
+test('the owner can edit the place', async () => {
+  const res = await fetch(`${BASE}/api/places/${placeId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${newToken}` },
+    body: JSON.stringify({ title: 'Sabarmati Ashram (Gandhi Ashram)', description: 'Gandhi lived here from 1917 to 1930.' }),
+  });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).place.title, 'Sabarmati Ashram (Gandhi Ashram)');
+});
+
+test("someone else can't edit or delete it", async () => {
+  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+  const edit = await fetch(`${BASE}/api/places/${placeId}`, {
+    method: 'PATCH', headers, body: JSON.stringify({ title: 'Mine now', description: 'Not really yours.' }),
+  });
+  assert.equal(edit.status, 401);
+  const del = await fetch(`${BASE}/api/places/${placeId}`, { method: 'DELETE', headers });
+  assert.equal(del.status, 401);
+});
+
+test('editing a place that does not exist is a 404', async () => {
+  const res = await fetch(`${BASE}/api/places/000000000000000000000000`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${newToken}` },
+    body: JSON.stringify({ title: 'Nothing', description: 'Nothing here.' }),
+  });
+  assert.equal(res.status, 404);
+});
+
+test('the owner can delete the place', async () => {
+  const res = await fetch(`${BASE}/api/places/${placeId}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${newToken}` },
+  });
+  assert.equal(res.status, 200);
+  const gone = await fetch(`${BASE}/api/places/${placeId}`);
+  assert.equal(gone.status, 404);
 });

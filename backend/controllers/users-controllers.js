@@ -30,6 +30,10 @@ const signup = async (req, res, next) => {
 
   const { name, email, password } = req.body;
 
+  if (!req.file) {
+    return next(new HttpError('Please pick an image (PNG or JPEG, up to 500 KB).', 422));
+  }
+
   let existingUser;
   try {
     existingUser = await User.findOne({ email: email });
