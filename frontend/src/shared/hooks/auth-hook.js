@@ -46,6 +46,8 @@ export const useAuth = () => {
       storedData.token &&
       new Date(storedData.expiration) > new Date()
     ) {
+      // Restore a saved login once on load.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       login(storedData.userId, storedData.token, new Date(storedData.expiration));
     }
   }, [login]);

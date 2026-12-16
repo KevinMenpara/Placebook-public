@@ -6,8 +6,8 @@ A MERN app for sharing the places you love: each place gets a photo, an address 
 
 ## Stack
 
-- **Front end:** React (Create React App), React Router
-- **API:** Node.js, Express, JWT authentication, image uploads with multer, stored durably in MongoDB GridFS
+- **Front end:** React 19 built with Vite, React Router 7
+- **API:** Node.js 24, Express 5, Mongoose 9, JWT authentication, image uploads with multer, stored durably in MongoDB GridFS
 - **Data:** MongoDB with Mongoose
 - **Maps:** OpenStreetMap: Leaflet for the map, Nominatim to turn addresses into coordinates (no API keys)
 
@@ -16,13 +16,15 @@ A MERN app for sharing the places you love: each place gets a photo, an address 
 ```bash
 cp backend/.env.example backend/.env   # then fill in the values
 cd backend && npm ci && node seed.js && node app.js
-cd frontend && npm ci && REACT_APP_BACKEND_URL=http://localhost:5000/api REACT_APP_ASSET_URL=http://localhost:5000 npm start
+cd frontend && npm ci && REACT_APP_BACKEND_URL=http://localhost:5000/api REACT_APP_ASSET_URL=http://localhost:5000 npm start   # Vite on http://localhost:3000
 ```
 
-API tests (`backend/test/api.test.js`) seed a MongoDB, start the server and check login, places, images, auth and validation. CI runs them against a MongoDB container on every push and pull request, and builds the front end with lint warnings treated as errors.
+API tests (`backend/test/api.test.js`) seed a MongoDB, start the server and check login, sign-up, adding, editing and deleting places (and that only the owner can), images, auth and validation. Adding and deleting places use transactions, so the test database must be a replica set, as on Atlas. CI runs one in a MongoDB container on every push and pull request, and lints (ESLint, no warnings allowed) and builds the front end.
 
 ```bash
-cd backend && MONGO_URI=mongodb://localhost:27017/placebook-test npm test
+docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0
+docker exec mongo mongosh --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'
+cd backend && MONGO_URI='mongodb://127.0.0.1:27017/placebook-test?directConnection=true' npm test
 ```
 
 ## Deploy

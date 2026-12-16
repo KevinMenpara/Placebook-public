@@ -60,9 +60,9 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      # CI=true: lint warnings fail the build, so new ones get fixed.
+      # ESLint (with the React hooks rules); any warning fails the job.
+      - run: npm run lint
       - run: npm run build
         env:
-          CI: "true"
           REACT_APP_BACKEND_URL: https://kmenpara-placebook-api.onrender.com/api
           REACT_APP_ASSET_URL: https://kmenpara-placebook-api.onrender.com
