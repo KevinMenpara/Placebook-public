@@ -73,6 +73,10 @@ const createPlace = async (req, res, next) => {
 
   const { title, description, address } = req.body;
 
+  if (!req.file) {
+    return next(new HttpError('Please pick an image (PNG or JPEG, up to 500 KB).', 422));
+  }
+
   // let coordinates = {"lat": 22.3039, "lng": 70.8022} ;  
 
   let coordinates;
@@ -118,12 +122,11 @@ const createPlace = async (req, res, next) => {
   }
 
   try {
-    const sess = await mongoose.startSession();
-    sess.startTransaction();
-    await createdPlace.save({ session: sess });
-    user.places.push(createdPlace);
-    await user.save({ session: sess });
-    await sess.commitTransaction();
+    await mongoose.connection.transaction(async (session) => {
+      await createdPlace.save({ session });
+      user.places.push(createdPlace);
+      await user.save({ session });
+    });
   } catch (err) {
     await deleteImage(req.file.path);
     const error = new HttpError(
@@ -156,6 +159,10 @@ const updatePlace = async (req, res, next) => {
       500
     );
     return next(error);
+  }
+
+  if (!place) {
+    return next(new HttpError('Could not find place for this id.', 404));
   }
 
   if (place.creator.toString() !== req.userData.userId) {
@@ -209,12 +216,11 @@ const deletePlace = async (req, res, next) => {
   const imagePath = place.image;
 
   try {
-    const sess = await mongoose.startSession();
-    sess.startTransaction();
-    await place.remove({ session: sess });
-    place.creator.places.pull(place);
-    await place.creator.save({ session: sess });
-    await sess.commitTransaction();
+    await mongoose.connection.transaction(async (session) => {
+      await place.deleteOne({ session });
+      place.creator.places.pull(place);
+      await place.creator.save({ session });
+    });
   } catch (err) {
     const error = new HttpError(
       'Something went wrong, could not delete place.',

@@ -17,7 +17,7 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
-        value: "20"
+        value: "24"
       # Full MongoDB Atlas connection string (use the new password after rotating it).
       - key: MONGO_URI
         sync: false

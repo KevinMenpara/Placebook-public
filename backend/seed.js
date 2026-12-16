@@ -53,7 +53,7 @@ function upload(file) {
 }
 
 async function seed() {
-  await mongoose.connect(mongoUrl(), { useNewUrlParser: true, useUnifiedTopology: true });
+  await mongoose.connect(mongoUrl());
 
   let user = await User.findOne({ email: DEMO_EMAIL });
   if (!user) {

@@ -23,7 +23,7 @@ const ImageUpload = props => {
 
   const pickedHandler = event => {
     let pickedFile;
-    let fileIsValid = isValid;
+    let fileIsValid;
     if (event.target.files && event.target.files.length === 1) {
       pickedFile = event.target.files[0];
       setFile(pickedFile);

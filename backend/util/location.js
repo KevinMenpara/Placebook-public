@@ -8,6 +8,12 @@ const HttpError = require('../models/http-error');
  * at most one request per second, which suits adding places by hand.
  */
 async function getCoordsForAddress(address) {
+  // Tests set this so they never call the real service.
+  if (process.env.GEOCODER_FIXED_COORDS) {
+    const [lat, lng] = process.env.GEOCODER_FIXED_COORDS.split(',').map(Number);
+    return { lat, lng };
+  }
+
   let data;
   try {
     const response = await axios.get('https://nominatim.openstreetmap.org/search', {

@@ -23,7 +23,7 @@ const ServerWake = () => {
       }
     }, GIVE_UP_MS);
 
-    fetch(`${process.env.REACT_APP_BACKEND_URL}/health`, { signal: controller.signal })
+    fetch(`${import.meta.env.REACT_APP_BACKEND_URL}/health`, { signal: controller.signal })
       .then(() => {
         if (!done) {
           done = true;

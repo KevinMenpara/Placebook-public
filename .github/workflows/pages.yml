@@ -35,7 +35,6 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          CI: "false"
           REACT_APP_BACKEND_URL: https://kmenpara-placebook-api.onrender.com/api
           REACT_APP_ASSET_URL: https://kmenpara-placebook-api.onrender.com
       # Pages has no rewrite rules: serve the app for deep links like /u1/places.

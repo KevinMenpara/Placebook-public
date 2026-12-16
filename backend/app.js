@@ -1,10 +1,9 @@
 const fs = require('fs');
 const cors = require('cors');
 const express = require('express');
-const bodyParser = require('body-parser');
 const mongoose = require('mongoose');
 const path = require('path');
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const placesRoutes = require('./routes/places-routes');
 const usersRoutes = require('./routes/users-routes');
@@ -14,7 +13,7 @@ const { serveImage } = require('./util/image-store');
 
 const app = express();
 
-app.use(bodyParser.json());
+app.use(express.json());
 
 app.use(cors({
   origin: '*',
@@ -43,7 +42,7 @@ app.use((error, req, res, next) => {
       console.log(err);
     });
   }
-  if (res.headerSent) {
+  if (res.headersSent) {
     return next(error);
   }
   res.status(error.code || 500);
@@ -53,7 +52,7 @@ app.use((error, req, res, next) => {
 const MONGO_URL = mongoUrl();
 
 mongoose
-  .connect(MONGO_URL, { useNewUrlParser: true, useUnifiedTopology: true })
+  .connect(MONGO_URL)
   .then(() => {
     app.listen(process.env.PORT || 5000);
     console.log(`Connected to database; listening on port ${process.env.PORT || 5000}`);

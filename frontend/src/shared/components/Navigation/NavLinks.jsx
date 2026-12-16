@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router';
 
 import { AuthContext } from '../../context/auth-context';
 import './NavLinks.css';
@@ -10,7 +10,7 @@ const NavLinks = props => {
   return (
     <ul className="nav-links">
       <li>
-        <NavLink to="/" exact>
+        <NavLink to="/" end>
           ALL USERS
         </NavLink>
       </li>
